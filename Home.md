@@ -6,11 +6,14 @@ To do the initial installation from source, I used the instructions from [here](
 
 Below follows the steps I executed to do the installation.
 
-## Step 1
+## Step 1: Extract and copy the source
+
 Extract source code and move it to the directory it will be run from
 
      shell> tar xf otrs-5.0.16.tar.gz
      shell> sudo mv otrs-5.0.16 /opt/otrs
+
+## Step 2: Install the perl modules
 
 Install all the required perl modules by running the command below.
 
@@ -22,6 +25,8 @@ You can confirm that all the perl modules are install by running the following c
 
 _Note:_ The mysql, ODBC and Oracle modules are not need. Meatco runs Postgresql
 
+## Step 3: Create the otrs user
+
 Create the otrs user with the following command
 
     shell> sudo useradd -d /opt/otrs -c 'OTRS user' otrs
@@ -29,4 +34,69 @@ Create the otrs user with the following command
 And add the user to the webserver group with 
 
     shell> sudo usermod -G www-data otrs
+    
+## Step 4: Activate OTRS Configuration
+
+"Activate" the main configuration of OTRS by running the following commands
+
+    shell> cd /opt/otrs/
+    shell> cp Kernel/Config.pm.dist Kernel/Config.pm
+    shell> cp Kernel/Config.pod.dist Kernel/Config.pod
+
+## Step 5: Confirm the core modules
+
+Confirm that the key modules are install by running the following commands and confirming the displayed response:
+
+    shell> perl -cw /opt/otrs/bin/cgi-bin/index.pl
+    /opt/otrs/bin/cgi-bin/index.pl syntax OK
+    
+    shell> perl -cw /opt/otrs/bin/cgi-bin/customer.pl
+    /opt/otrs/bin/cgi-bin/customer.pl syntax OK
+    
+    shell> perl -cw /opt/otrs/bin/otrs.Console.pl
+    /opt/otrs/bin/otrs.Console.pl syntax OK
+
+## Step 6: Install and configure apache2
+
+Install the apache2 web server and perl cgi modules with:
+
+    shell> sudo apt install apache2 libapache2-mod-perl
+
+For apache2 to load the otrs web application, the otrs modules must be included in the apache modules folders. This can be done by creating a symbolic link in the appropriate apache2 config folders to the relavent otrs config file. This is done as follows:
+
+    shell> cd /etc/apache2/sites-enabled/
+    shell> sudo ln -s /opt/otrs/scripts/apache2-httpd.include.conf zzz_otrs.conf
+
+To run otrs some specific apache2 modules must be activated. Activate them as follows:
+
+    shell> sudo a2enmod perl
+    shell> a2enmod deflate
+    shell> a2enmod filter
+    shell> a2enmod headers
+
+## Step 7: Set otrs file permission
+
+Run the following commands:
+
+    shell> cd /opt/otrs
+    shell> sudo bin/otrs.SetPermissions.pl --web-group=www-data
+
+## Step 8: Restart apache2
+
+Restart apache2 to load all of the new configurations
+
+    shell> sudo service apache2 restart
+
+## Step 9: Configure the database
+
+Configure the database by using the web installer provided by otrs. It can be found at [http://otrs_server_address/otrs/installer.pl](http://otrs_server_address/otrs/installer.pl)
+
+Of course you have to replace "otrs_server_address" with the appropriate address of your server. Also skip the configuration of the e-mail server. It expect you to configure both incoming and outgoing mail, but we will only be using the outgoing mail option.
+
+## Step 9: Change the root@localhost user password 
+
+Log in to the OTRS administration portal and change the root@localhost administrative user account password to the Meatco super secret password. Also create an adminstrative acciybt 
+
+
+
 
