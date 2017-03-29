@@ -132,5 +132,4 @@ Schedule the cron jobs by running the following command:
 
     shell> /opt/otrs/bin/Cron.sh start
 
-
-
+That is it! Basic installation concluded. Now for the configuration!
