@@ -93,10 +93,44 @@ Configure the database by using the web installer provided by otrs. It can be fo
 
 Of course you have to replace "otrs_server_address" with the appropriate address of your server. Also skip the configuration of the e-mail server. It expect you to configure both incoming and outgoing mail, but we will only be using the outgoing mail option.
 
-## Step 9: Change the root@localhost user password 
+## Step 10: First login
 
-Log in to the OTRS administration portal and change the root@localhost administrative user account password to the Meatco super secret password. Also create an adminstrative acciybt 
+Log in to the OTRS administration portal with the root@localhost account and the password found at the end of Step 9. Change to password on the root@localhost administrative account password to the Meatco super secret password. Also create an administrative account for normal administrative usage as usage of the roor@localhost account is not recommended by otrs.
 
+## Step 11: Start the OTRS daemon
+
+The OTRS daemon must be run with the otrs user account. Although the otrs user account was already created, no password was set to it. Create a password (use the super secret Meatco password) for the otrs account as follows:
+
+    shell> sudo passwd otrs
+
+Once the user account is created, change to the account and start the daemon.
+
+    shell> su otrs
+    shell> cd /opt/otrs/bin
+    shell> ./otrs.Daemon.pl start
+
+One can test of the daemon is running by executing the following command:
+
+    shell> ./otrs.Daemon.pl status
+    
+    Daemon started
+
+Even though the daemon may be running, the browser may still show that the daemon is not running. This is a bug in the otrs software and one can get around it by stopping and starting the daemon as follows:
+
+    shell> ./otrs.Daemon.pl stop
+    shell> ./otrs.Daemon.pl start
+
+## Step 12: Install the cron job
+
+Otrs runs a cron job every five minutes to ensure that the otrs Daemon is running. To accomplish this the relevant cron files first have to be made active like so:
+
+    shell> cd /opt/otrs/var/cron
+    shell> cp aaa_base.dist aaa_base
+    shell> cp otrs_daemon.dist otrs_daemon
+
+Schedule the cron jobs by running the following command:
+
+    shell> /opt/otrs/bin/Cron.sh start
 
 
 
